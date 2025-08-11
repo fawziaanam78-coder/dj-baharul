@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuetian Donation - Complete Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'glass-white': 'rgba(255, 255, 255, 0.1)',
+                        'glass-pink': 'rgba(255, 192, 203, 0.1)',
+                        'glass-dark': 'rgba(0, 0, 0, 0.1)',
+                        'soft-pink': '#FFB6C1',
+                        'rainbow-start': '#ff0080',
+                        'rainbow-end': '#00ff80'
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'ripple': 'ripple 0.6s linear',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'slide-up': 'slideUp 0.8s ease-out',
+                        'fade-in': 'fadeIn 1s ease-out',
+                        'rainbow': 'rainbow 3s linear infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes ripple {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(255, 182, 193, 0.5); }
+            to { box-shadow: 0 0 30px rgba(255, 182, 193, 0.8); }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glass-pink {
+            background: rgba(255, 182, 193, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 182, 193, 0.2);
+        }
+        
+        .dark .glass-pink {
+            background: rgba(255, 182, 193, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 182, 193, 0.3);
+        }
+        
+        .rainbow-text {
+            background: linear-gradient(45deg, #ff0080, #ff8000, #ffff00, #80ff00, #00ff80, #0080ff, #8000ff, #ff0080);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbow 3s linear infinite;
+        }
+        
+        .ripple-effect {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ripple-effect::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .ripple-effect:active::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 182, 193, 0.6);
+            border-radius: 50%;
+            animation: float 8s infinite linear;
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s ease-out;
+        }
+        
+        .progress-bar {
+            width: 300px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 30px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0080, #00ff80);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(255, 182, 193, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath d='M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z' fill='rgba(255,182,193,0.1)'%3E%3C/path%3E%3C/svg%3E") repeat-x;
+            animation: wave 10s linear infinite;
+        }
+        
+        @keyframes wave {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 1200px; }
+        }
+        
+        .donation-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .donation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(255, 182, 193, 0.3);
+        }
+        
+        .admin-sidebar {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+        }
+        
+        .chart-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-50 to-white dark:from-gray-900 dark:to-black min-h-screen transition-colors duration-300">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="text-center">
+            <div class="w-24 h-24 mx-auto mb-6 relative">
+                <div class="absolute inset-0 rounded-full border-4 border-white opacity-20"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-t-soft-pink animate-spin"></div>
+                <div class="absolute inset-2 bg-white rounded-full flex items-center justify-center">
+                    <span class="text-2xl font-bold text-soft-pink">N</span>
+                </div>
+            </div>
+            <h1 class="text-4xl font-bold text-white mb-2 animate-glow">NUET</h1>
+            <p class="text-white opacity-80">Loading Donation Platform...</p>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Particles Background -->
+    <div class="particles fixed inset-0 pointer-events-none">
+        <!-- Particles will be generated by JavaScript -->
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-soft-pink rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold">N</span>
+                    </div>
+                    <span class="text-xl font-bold rainbow-text">Nuetian Donation</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#home" class="text-gray-700 dark:text-gray-300 hover:text-soft-pink transition-colors">Home</a>
+                    <a href="#donate" class="text-gray-700 dark:text-gray-300 hover:text-soft-pink transition-colors">Donate</a>
+                    <a href="#impact" class="text-gray-700 dark:text-gray-300 hover:text-soft-pink transition-colors">Impact</a>
+                    <a href="#admin" class="text-gray-700 dark:text-gray-300 hover:text-soft-pink transition-colors">Admin</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle" class="p-2 rounded-full glass-effect hover:bg-soft-pink hover:text-white transition-all">
+                        🌙
+                    </button>
+                    <button id="langToggle" class="px-4 py-2 glass-effect rounded-full hover:bg-soft-pink hover:text-white transition-all">
+                        EN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="mainContent" class="opacity-0 transition-opacity duration-1000">
+        <!-- Hero Section -->
+        <section id="home" class="hero-bg min-h-screen flex items-center justify-center relative pt-20">
+            <div class="wave"></div>
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-6xl md:text-8xl font-bold mb-6 animate-slide-up">
+                    <span class="rainbow-text">Nuetian</span>
+                    <br>
+                    <span class="text-gray-800 dark:text-white">Donation</span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto animate-fade-in">
+                    Empowering NUET community through transparent, secure, and impactful donations. Join us in building a better future for education and innovation.
+                </p>
+                <button onclick="scrollToSection('donate')" class="px-12 py-4 bg-gradient-to-r from-soft-pink to-pink-400 text-white rounded-full text-xl font-semibold ripple-effect hover:shadow-2xl transform hover:scale-105 transition-all duration-300 animate-glow">
+                    Donate Now
+                </button>
+            </div>
+        </section>
+
+        <!-- Live Data Section -->
+        <section class="py-20 bg-white dark:bg-gray-800">
+            <div class="container mx-auto px-6">
+                <h2 class="text-4xl font-bold text-center mb-12 text-gray-800 dark:text-white">Live Impact Dashboard</h2>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="glass-pink rounded-2xl p-8 text-center donation-card">
+                        <div class="text-4xl mb-4">💰</div>
+                        <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">Total Donations</h3>
+                        <p class="text-3xl font-bold text-soft-pink" id="totalDonations">৳ 1,25,450</p>
+                    </div>
+                    <div class="glass-pink rounded-2xl p-8 text-center donation-card">
+                        <div class="text-4xl mb-4">👥</div>
+                        <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">Total Donors</h3>
+                        <p class="text-3xl font-bold text-soft-pink" id="totalDonors">1,247</p>
+                    </div>
+                    <div class="glass-pink rounded-2xl p-8 text-center donation-card">
+                        <div class="text-4xl mb-4">📈</div>
+                        <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">Today's Donations</h3>
+                        <p class="text-3xl font-bold text-soft-pink" id="todayDonations">৳ 3,250</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Donation Section -->
+        <section id="donate" class="py-20 bg-gradient-to-br from-pink-50 to-white dark:from-gray-900 dark:to-gray-800">
+            <div class="container mx-auto px-6">
+                <h2 class="text-4xl font-bold text-center mb-12 text-gray-800 dark:text-white">Make a Donation</h2>
+                
+                <!-- Donation Form -->
+                <div class="max-w-2xl mx-auto">
+                    <div id="donationForm" class="glass-effect rounded-2xl p-8">
+                        <!-- Step 1: Donor Information -->
+                        <div id="step1" class="donation-step">
+                            <h3 class="text-2xl font-bold mb-6 text-gray-800 dark:text-white">Donor Information</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-700 dark:text-gray-300 mb-2">Full Name *</label>
+                                    <input type="text" id="fullName" class="w-full px-4 py-3 rounded-lg glass-effect border-0 focus:ring-2 focus:ring-soft-pink outline-none text-gray-800 dark:text-white" placeholder="Enter your full name">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 dark:text-gray-300 mb-2">Mobile Number *</label>
+                                    <input type="tel" id="mobile" class="w-full px-4 py-3 rounded-lg glass-effect border-0 focus:ring-2 focus:ring-soft-pink outline-none text-gray-800 dark:text-white" placeholder="01XXXXXXXXX">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 dark:text-gray-300 mb-2">Gender *</label>
+                                    <div class="flex space-x-4">
+                                        <label class="flex items-center space-x-2 cursor-pointer">
+                                            <input type="radio" name="gender" value="male" class="text-soft-pink">
+                                            <span>👨 Male</span>
+                                        </label>
+                                        <label class="flex items-center space-x-2 cursor-pointer">
+                                            <input type="radio" name="gender" value="female" class="text-soft-pink">
+                                            <span>👩 Female</span>
+                                        </label>
+                                        <label class="flex items-center space-x-2 cursor-pointer">
+                                            <input type="radio" name="gender" value="other" class="text-soft-pink">
+                                            <span>🧑 Other</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 dark:text-gray-300 mb-2">Skin Color *</label>
+                                    <div class="flex space-x-4">
+                                        <label class="flex items-center space-x-2 cursor-pointer text-gray-700 dark:text-gray-300">
+                                            <input type="radio" name="skinColor" value="black" class="text-soft-pink">
+                                            <span>⚫ Black</span>
+                                        </label>
+                                        <label class="flex items-center space-x-2 cursor-pointer text-gray-700 dark:text-gray-300">
+                                            <input type="radio" name="skinColor" value="white" class="text-soft-pink">
+                                            <span>⚪ White</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="nextStep()" class="w-full mt-6 px-6 py-3 bg-soft-pink text-white rounded-lg ripple-effect hover:bg-pink-400 transition-all">
+                                Next Step
+                            </button>
+                        </div>
+
+                        <!-- Step 2: Donation Details -->
+                        <div id="step2" class="donation-step hidden">
+                            <h3 class="text-2xl font-bold mb-6 text-gray-800 dark:text-white">Donation Details</h3>
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-gray-700 dark:text-gray-300 mb-2">Donation Amount</label>
+                                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                                        <button onclick="selectAmount(5)" class="amount-btn px-4 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">৳ 5</button>
+                                        <button onclick="selectAmount(7)" class="amount-btn px-4 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">৳ 7</button>
+                                        <button onclick="selectAmount(9)" class="amount-btn px-4 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">৳ 9</button>
+                                        <button onclick="selectAmount(69)" class="amount-btn px-4 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">৳ 69</button>
+                                    </div>
+                                    <input type="number" id="customAmount" class="w-full px-4 py-3 rounded-lg glass-effect border-0 focus:ring-2 focus:ring-soft-pink outline-none text-gray-800 dark:text-white" placeholder="Custom amount">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 mb-2">Payment Method</label>
+                                    <div class="space-y-3">
+                                        <label class="flex items-center space-x-3 cursor-pointer p-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">
+                                            <input type="radio" name="paymentMethod" value="bkash" onchange="updateAccountNumber()" class="text-soft-pink">
+                                            <span class="text-2xl">📱</span>
+                                            <span>bKash</span>
+                                        </label>
+                                        <label class="flex items-center space-x-3 cursor-pointer p-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">
+                                            <input type="radio" name="paymentMethod" value="nagad" onchange="updateAccountNumber()" class="text-soft-pink">
+                                            <span class="text-2xl">💳</span>
+                                            <span>Nagad</span>
+                                        </label>
+                                        <label class="flex items-center space-x-3 cursor-pointer p-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">
+                                            <input type="radio" name="paymentMethod" value="rocket" onchange="updateAccountNumber()" class="text-soft-pink">
+                                            <span class="text-2xl">🚀</span>
+                                            <span>Rocket</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div id="accountInfo" class="hidden glass-pink rounded-lg p-4">
+                                    <p class="text-gray-700 mb-2">Send money to:</p>
+                                    <p class="text-xl font-bold text-soft-pink" id="accountNumber">01516579255</p>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 mb-2">Transaction ID *</label>
+                                    <input type="text" id="transactionId" class="w-full px-4 py-3 rounded-lg glass-effect border-0 focus:ring-2 focus:ring-soft-pink outline-none" placeholder="Enter transaction ID">
+                                </div>
+                            </div>
+                            <div class="flex space-x-4 mt-6">
+                                <button onclick="prevStep()" class="flex-1 px-6 py-3 glass-effect rounded-lg hover:bg-gray-200 transition-all">
+                                    Previous
+                                </button>
+                                <button onclick="generateReceipt()" class="flex-1 px-6 py-3 bg-soft-pink text-white rounded-lg ripple-effect hover:bg-pink-400 transition-all">
+                                    Complete Donation
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Receipt -->
+                        <div id="step3" class="donation-step hidden">
+                            <h3 class="text-2xl font-bold mb-6 text-gray-800 text-center">Donation Receipt</h3>
+                            <div id="receipt" class="glass-pink rounded-lg p-6 mb-6">
+                                <div class="text-center mb-6">
+                                    <h4 class="text-xl font-bold text-gray-800">NUET Donation Receipt</h4>
+                                    <p class="text-gray-600">Thank you for your contribution!</p>
+                                </div>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-700">Receipt No:</span>
+                                        <span class="font-semibold" id="receiptNo">ND-2024-001</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-700">Date:</span>
+                                        <span class="font-semibold" id="receiptDate">2024-01-15</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-700">Donor:</span>
+                                        <span class="font-semibold" id="receiptDonor">John Doe</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-700">Amount:</span>
+                                        <span class="font-semibold text-soft-pink" id="receiptAmount">৳ 69</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-700">Payment Method:</span>
+                                        <span class="font-semibold" id="receiptMethod">bKash</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-700">Transaction ID:</span>
+                                        <span class="font-semibold" id="receiptTxnId">ABC123XYZ</span>
+                                    </div>
+                                </div>
+                                <div class="mt-6 text-center">
+                                    <div class="w-24 h-24 mx-auto bg-gray-200 rounded-lg flex items-center justify-center">
+                                        <span class="text-xs text-gray-500">QR Code</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex space-x-4">
+                                <button onclick="printReceipt()" class="flex-1 px-6 py-3 glass-effect rounded-lg hover:bg-gray-200 transition-all">
+                                    🖨️ Print
+                                </button>
+                                <button onclick="downloadPDF()" class="flex-1 px-6 py-3 glass-effect rounded-lg hover:bg-gray-200 transition-all">
+                                    📄 Download PDF
+                                </button>
+                                <button onclick="newDonation()" class="flex-1 px-6 py-3 bg-soft-pink text-white rounded-lg ripple-effect hover:bg-pink-400 transition-all">
+                                    New Donation
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Impact Section -->
+        <section id="impact" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <h2 class="text-4xl font-bold text-center mb-12 text-gray-800">Our Impact</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="glass-pink rounded-2xl p-6 text-center donation-card">
+                        <div class="text-4xl mb-4">🎓</div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Scholarships Provided</h3>
+                        <p class="text-2xl font-bold text-soft-pink">156</p>
+                    </div>
+                    <div class="glass-pink rounded-2xl p-6 text-center donation-card">
+                        <div class="text-4xl mb-4">🏗️</div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Infrastructure Projects</h3>
+                        <p class="text-2xl font-bold text-soft-pink">23</p>
+                    </div>
+                    <div class="glass-pink rounded-2xl p-6 text-center donation-card">
+                        <div class="text-4xl mb-4">💻</div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Tech Equipment</h3>
+                        <p class="text-2xl font-bold text-soft-pink">89</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Panel -->
+        <section id="admin" class="py-20 bg-gradient-to-br from-gray-900 to-black text-white">
+            <div class="container mx-auto px-6">
+                <h2 class="text-4xl font-bold text-center mb-12">Admin Dashboard</h2>
+                
+                <!-- Admin Login -->
+                <div id="adminLogin" class="max-w-md mx-auto glass-effect rounded-2xl p-8">
+                    <h3 class="text-2xl font-bold mb-6 text-center">Admin Login</h3>
+                    <div class="space-y-4">
+                        <input type="text" id="adminUsername" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 focus:ring-2 focus:ring-soft-pink outline-none" placeholder="Username">
+                        <input type="password" id="adminPassword" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 focus:ring-2 focus:ring-soft-pink outline-none" placeholder="Password">
+                        <button onclick="adminLogin()" class="w-full px-6 py-3 bg-soft-pink text-white rounded-lg ripple-effect hover:bg-pink-400 transition-all">
+                            Login
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Admin Dashboard -->
+                <div id="adminDashboard" class="hidden">
+                    <!-- Admin Navigation -->
+                    <div class="flex flex-wrap gap-4 mb-8">
+                        <button onclick="showAdminSection('dashboard')" class="admin-nav-btn active px-6 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">
+                            📊 Dashboard
+                        </button>
+                        <button onclick="showAdminSection('donations')" class="admin-nav-btn px-6 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">
+                            💰 Donations
+                        </button>
+                        <button onclick="showAdminSection('donors')" class="admin-nav-btn px-6 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">
+                            👥 Donors
+                        </button>
+                        <button onclick="showAdminSection('payments')" class="admin-nav-btn px-6 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">
+                            💳 Payments
+                        </button>
+                        <button onclick="showAdminSection('reports')" class="admin-nav-btn px-6 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">
+                            📈 Reports
+                        </button>
+                        <button onclick="showAdminSection('settings')" class="admin-nav-btn px-6 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">
+                            ⚙️ Settings
+                        </button>
+                        <button onclick="showAdminSection('reset')" class="admin-nav-btn px-6 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">
+                            🔄 Reset Data
+                        </button>
+                        <button onclick="showAdminSection('logo')" class="admin-nav-btn px-6 py-3 glass-effect rounded-lg hover:bg-soft-pink hover:text-white transition-all">
+                            🖼️ Logo Settings
+                        </button>
+                        <button onclick="adminLogout()" class="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all">
+                            🚪 Logout
+                        </button>
+                    </div>
+
+                    <!-- Dashboard Section -->
+                    <div id="adminDashboardSection" class="admin-section">
+                        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                            <div class="glass-effect rounded-xl p-6 text-center">
+                                <div class="text-3xl mb-2">💰</div>
+                                <h3 class="text-lg font-semibold mb-1">Total Donations</h3>
+                                <p class="text-2xl font-bold text-soft-pink">৳ 1,25,450</p>
+                            </div>
+                            <div class="glass-effect rounded-xl p-6 text-center">
+                                <div class="text-3xl mb-2">👥</div>
+                                <h3 class="text-lg font-semibold mb-1">Total Donors</h3>
+                                <p class="text-2xl font-bold text-soft-pink">1,247</p>
+                            </div>
+                            <div class="glass-effect rounded-xl p-6 text-center">
+                                <div class="text-3xl mb-2">📅</div>
+                                <h3 class="text-lg font-semibold mb-1">Today's Donations</h3>
+                                <p class="text-2xl font-bold text-soft-pink">৳ 3,250</p>
+                            </div>
+                            <div class="glass-effect rounded-xl p-6 text-center">
+                                <div class="text-3xl mb-2">📊</div>
+                                <h3 class="text-lg font-semibold mb-1">This Month</h3>
+                                <p class="text-2xl font-bold text-soft-pink">৳ 45,670</p>
+                            </div>
+                        </div>
+
+                        <!-- Charts -->
+                        <div class="grid md:grid-cols-2 gap-6 mb-8">
+                            <div class="glass-effect rounded-xl p-6">
+                                <h3 class="text-xl font-bold mb-4">Payment Methods</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <span>bKash</span>
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-32 bg-gray-700 rounded-full h-2">
+                                                <div class="bg-soft-pink h-2 rounded-full" style="width: 60%"></div>
+                                            </div>
+                                            <span class="text-sm">60%</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span>Nagad</span>
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-32 bg-gray-700 rounded-full h-2">
+                                                <div class="bg-soft-pink h-2 rounded-full" style="width: 25%"></div>
+                                            </div>
+                                            <span class="text-sm">25%</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span>Rocket</span>
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-32 bg-gray-700 rounded-full h-2">
+                                                <div class="bg-soft-pink h-2 rounded-full" style="width: 15%"></div>
+                                            </div>
+                                            <span class="text-sm">15%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glass-effect rounded-xl p-6">
+                                <h3 class="text-xl font-bold mb-4">Monthly Trend</h3>
+                                <div class="h-32 flex items-end justify-between space-x-2">
+                                    <div class="bg-soft-pink rounded-t" style="height: 40%; width: 12%"></div>
+                                    <div class="bg-soft-pink rounded-t" style="height: 60%; width: 12%"></div>
+                                    <div class="bg-soft-pink rounded-t" style="height: 80%; width: 12%"></div>
+                                    <div class="bg-soft-pink rounded-t" style="height: 70%; width: 12%"></div>
+                                    <div class="bg-soft-pink rounded-t" style="height: 90%; width: 12%"></div>
+                                    <div class="bg-soft-pink rounded-t" style="height: 100%; width: 12%"></div>
+                                </div>
+                                <div class="flex justify-between text-xs mt-2 text-gray-400">
+                                    <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Donations -->
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-xl font-bold mb-4">Recent Donations</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="border-b border-gray-700">
+                                            <th class="text-left py-2">Donor</th>
+                                            <th class="text-left py-2">Amount</th>
+                                            <th class="text-left py-2">Method</th>
+                                            <th class="text-left py-2">Date</th>
+                                            <th class="text-left py-2">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-b border-gray-800">
+                                            <td class="py-2">John Doe</td>
+                                            <td class="py-2 text-soft-pink">৳ 69</td>
+                                            <td class="py-2">bKash</td>
+                                            <td class="py-2">2024-01-15</td>
+                                            <td class="py-2"><span class="px-2 py-1 bg-green-600 rounded text-xs">Verified</span></td>
+                                        </tr>
+                                        <tr class="border-b border-gray-800">
+                                            <td class="py-2">Jane Smith</td>
+                                            <td class="py-2 text-soft-pink">৳ 25</td>
+                                            <td class="py-2">Nagad</td>
+                                            <td class="py-2">2024-01-15</td>
+                                            <td class="py-2"><span class="px-2 py-1 bg-yellow-600 rounded text-xs">Pending</span></td>
+                                        </tr>
+                                        <tr class="border-b border-gray-800">
+                                            <td class="py-2">Mike Johnson</td>
+                                            <td class="py-2 text-soft-pink">৳ 50</td>
+                                            <td class="py-2">Rocket</td>
+                                            <td class="py-2">2024-01-14</td>
+                                            <td class="py-2"><span class="px-2 py-1 bg-green-600 rounded text-xs">Verified</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Donations Management Section -->
+                    <div id="adminDonationsSection" class="admin-section hidden">
+                        <div class="glass-effect rounded-xl p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-xl font-bold">Donation Management</h3>
+                                <div class="flex space-x-4">
+                                    <input type="date" class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                    <select class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                        <option>All Methods</option>
+                                        <option>bKash</option>
+                                        <option>Nagad</option>
+                                        <option>Rocket</option>
+                                    </select>
+                                    <button class="px-4 py-2 bg-soft-pink text-white rounded-lg">Filter</button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="border-b border-gray-700">
+                                            <th class="text-left py-2">ID</th>
+                                            <th class="text-left py-2">Donor</th>
+                                            <th class="text-left py-2">Amount</th>
+                                            <th class="text-left py-2">Method</th>
+                                            <th class="text-left py-2">Transaction ID</th>
+                                            <th class="text-left py-2">Date</th>
+                                            <th class="text-left py-2">Status</th>
+                                            <th class="text-left py-2">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-b border-gray-800">
+                                            <td class="py-2">#001</td>
+                                            <td class="py-2">John Doe</td>
+                                            <td class="py-2 text-soft-pink">৳ 69</td>
+                                            <td class="py-2">bKash</td>
+                                            <td class="py-2">ABC123XYZ</td>
+                                            <td class="py-2">2024-01-15</td>
+                                            <td class="py-2"><span class="px-2 py-1 bg-green-600 rounded text-xs">Verified</span></td>
+                                            <td class="py-2">
+                                                <button class="px-2 py-1 bg-blue-600 text-white rounded text-xs mr-1">View</button>
+                                                <button class="px-2 py-1 bg-yellow-600 text-white rounded text-xs">Edit</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Donors Management Section -->
+                    <div id="adminDonorsSection" class="admin-section hidden">
+                        <div class="glass-effect rounded-xl p-6">
+                            <div class="flex justify-between items-center mb-6">
+                                <h3 class="text-xl font-bold">Donor Management</h3>
+                                <div class="flex space-x-4">
+                                    <input type="text" placeholder="Search donors..." class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                    <select class="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                        <option>All Genders</option>
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                        <option>Other</option>
+                                    </select>
+                                    <button class="px-4 py-2 bg-soft-pink text-white rounded-lg">Search</button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="border-b border-gray-700">
+                                            <th class="text-left py-2">Name</th>
+                                            <th class="text-left py-2">Mobile</th>
+                                            <th class="text-left py-2">Gender</th>
+                                            <th class="text-left py-2">Total Donated</th>
+                                            <th class="text-left py-2">Last Donation</th>
+                                            <th class="text-left py-2">Status</th>
+                                            <th class="text-left py-2">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-b border-gray-800">
+                                            <td class="py-2">John Doe</td>
+                                            <td class="py-2">01712345678</td>
+                                            <td class="py-2">Male</td>
+                                            <td class="py-2 text-soft-pink">৳ 150</td>
+                                            <td class="py-2">2024-01-15</td>
+                                            <td class="py-2"><span class="px-2 py-1 bg-green-600 rounded text-xs">Active</span></td>
+                                            <td class="py-2">
+                                                <button class="px-2 py-1 bg-blue-600 text-white rounded text-xs mr-1">View</button>
+                                                <button class="px-2 py-1 bg-red-600 text-white rounded text-xs">Block</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Settings Section -->
+                    <div id="adminPaymentsSection" class="admin-section hidden">
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-xl font-bold mb-6">Payment Settings</h3>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="text-lg font-semibold mb-4">Payment Gateway Numbers</h4>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label class="block text-sm mb-2">bKash Number</label>
+                                            <input type="text" value="01516579255" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm mb-2">Nagad Number</label>
+                                            <input type="text" value="01516579255" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm mb-2">Rocket Number</label>
+                                            <input type="text" value="01516579255" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                        </div>
+                                        <button class="px-6 py-2 bg-soft-pink text-white rounded-lg">Update Numbers</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-semibold mb-4">Transaction Settings</h4>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label class="block text-sm mb-2">Minimum Donation Amount</label>
+                                            <input type="number" value="5" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm mb-2">Maximum Donation Amount</label>
+                                            <input type="number" value="100000" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <input type="checkbox" checked class="text-soft-pink">
+                                            <label class="text-sm">Auto-verify small donations (< ৳50)</label>
+                                        </div>
+                                        <button class="px-6 py-2 bg-soft-pink text-white rounded-lg">Save Settings</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reports Section -->
+                    <div id="adminReportsSection" class="admin-section hidden">
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-xl font-bold mb-6">Reports & Analytics</h3>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="text-lg font-semibold mb-4">Generate Reports</h4>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label class="block text-sm mb-2">Report Type</label>
+                                            <select class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                                <option>Daily Report</option>
+                                                <option>Weekly Report</option>
+                                                <option>Monthly Report</option>
+                                                <option>Custom Range</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm mb-2">Date Range</label>
+                                            <div class="flex space-x-2">
+                                                <input type="date" class="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                                <input type="date" class="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                            </div>
+                                        </div>
+                                        <div class="flex space-x-2">
+                                            <button class="flex-1 px-4 py-2 bg-soft-pink text-white rounded-lg">📊 Generate</button>
+                                            <button class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg">📄 Export PDF</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-semibold mb-4">Quick Stats</h4>
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between p-3 bg-gray-800 rounded-lg">
+                                            <span>Today's Revenue</span>
+                                            <span class="text-soft-pink font-bold">৳ 3,250</span>
+                                        </div>
+                                        <div class="flex justify-between p-3 bg-gray-800 rounded-lg">
+                                            <span>This Week</span>
+                                            <span class="text-soft-pink font-bold">৳ 18,750</span>
+                                        </div>
+                                        <div class="flex justify-between p-3 bg-gray-800 rounded-lg">
+                                            <span>This Month</span>
+                                            <span class="text-soft-pink font-bold">৳ 45,670</span>
+                                        </div>
+                                        <div class="flex justify-between p-3 bg-gray-800 rounded-lg">
+                                            <span>Average Donation</span>
+                                            <span class="text-soft-pink font-bold">৳ 42</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Section -->
+                    <div id="adminSettingsSection" class="admin-section hidden">
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-xl font-bold mb-6">System Settings</h3>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="text-lg font-semibold mb-4">Site Configuration</h4>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label class="block text-sm mb-2">Site Title</label>
+                                            <input type="text" value="Nuetian Donation Platform" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm mb-2">Contact Email</label>
+                                            <input type="email" value="info@nuetdonate.com" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm mb-2">Contact Phone</label>
+                                            <input type="tel" value="+880 1516579255" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <input type="checkbox" class="text-soft-pink">
+                                            <label class="text-sm">Maintenance Mode</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="text-lg font-semibold mb-4">Security Settings</h4>
+                                    <div class="space-y-4">
+                                        <div class="flex items-center space-x-2">
+                                            <input type="checkbox" checked class="text-soft-pink">
+                                            <label class="text-sm">Enable Two-Factor Authentication</label>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <input type="checkbox" checked class="text-soft-pink">
+                                            <label class="text-sm">Log All Admin Actions</label>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <input type="checkbox" class="text-soft-pink">
+                                            <label class="text-sm">IP Whitelist Only</label>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm mb-2">Session Timeout (minutes)</label>
+                                            <input type="number" value="30" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                        </div>
+                                        <button class="px-6 py-2 bg-soft-pink text-white rounded-lg">Save Security Settings</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Logo Settings Section -->
+                    <div id="adminLogoSection" class="admin-section hidden">
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-xl font-bold mb-6">🖼️ Logo Management</h3>
+                            <div class="grid md:grid-cols-2 gap-8">
+                                <!-- Current Logos Display -->
+                                <div>
+                                    <h4 class="text-lg font-semibold mb-4">Current Logos</h4>
+                                    <div class="space-y-6">
+                                        <!-- Navigation Logo -->
+                                        <div class="bg-gray-800 rounded-lg p-4">
+                                            <h5 class="font-semibold mb-3">Navigation Logo</h5>
+                                            <div class="flex items-center space-x-4 mb-3">
+                                                <div id="currentNavLogo" class="w-12 h-12 bg-soft-pink rounded-full flex items-center justify-center">
+                                                    <span class="text-white font-bold text-lg">N</span>
+                                                </div>
+                                                <div>
+                                                    <p class="text-sm text-gray-300">Current: Text Logo (N)</p>
+                                                    <p class="text-xs text-gray-400">Size: 48x48px</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Loading Screen Logo -->
+                                        <div class="bg-gray-800 rounded-lg p-4">
+                                            <h5 class="font-semibold mb-3">Loading Screen Logo</h5>
+                                            <div class="flex items-center space-x-4 mb-3">
+                                                <div id="currentLoadingLogo" class="w-16 h-16 relative">
+                                                    <div class="absolute inset-0 rounded-full border-4 border-white opacity-20"></div>
+                                                    <div class="absolute inset-0 rounded-full border-4 border-t-soft-pink"></div>
+                                                    <div class="absolute inset-2 bg-white rounded-full flex items-center justify-center">
+                                                        <span class="text-xl font-bold text-soft-pink">N</span>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <p class="text-sm text-gray-300">Current: Animated Text Logo</p>
+                                                    <p class="text-xs text-gray-400">Size: 96x96px</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Footer Logo -->
+                                        <div class="bg-gray-800 rounded-lg p-4">
+                                            <h5 class="font-semibold mb-3">Footer Logo</h5>
+                                            <div class="flex items-center space-x-4 mb-3">
+                                                <div id="currentFooterLogo" class="w-10 h-10 bg-soft-pink rounded-full flex items-center justify-center">
+                                                    <span class="text-white font-bold">N</span>
+                                                </div>
+                                                <div>
+                                                    <p class="text-sm text-gray-300">Current: Text Logo (N)</p>
+                                                    <p class="text-xs text-gray-400">Size: 40x40px</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Logo Upload and Settings -->
+                                <div>
+                                    <h4 class="text-lg font-semibold mb-4">Upload New Logos</h4>
+                                    <div class="space-y-6">
+                                        <!-- Navigation Logo Upload -->
+                                        <div class="bg-gray-800 rounded-lg p-4">
+                                            <h5 class="font-semibold mb-3">Navigation Logo</h5>
+                                            <div class="space-y-3">
+                                                <div>
+                                                    <label class="block text-sm mb-2">Upload Image (PNG/JPG/SVG)</label>
+                                                    <input type="file" id="navLogoUpload" accept="image/*" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-sm">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-sm mb-2">Or use Text Logo</label>
+                                                    <input type="text" id="navLogoText" value="N" maxlength="3" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
+                                                </div>
+                                                <div class="flex space-x-2">
+                                                    <button onclick="updateNavLogo()" class="flex-1 px-4 py-2 bg-soft-pink text-white rounded-lg hover:bg-pink-400 transition-all">
+                                                        Update Nav Logo
+                                                    </button>
+                                                    <button onclick="previewNavLogo()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all">
+                                                        Preview
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Loading Screen Logo Upload -->
+                                        <div class="bg-gray-800 rounded-lg p-4">
+                                            <h5 class="font-semibold mb-3">Loading Screen Logo</h5>
+                                            <div class="space-y-3">
+                                                <div>
+                                                    <label class="block text-sm mb-2">Upload Image (PNG/JPG/SVG)</label>
+                                                    <input type="file" id="loadingLogoUpload" accept="image/*" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-sm">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-sm mb-2">Or use Text Logo</label>
+                                                    <input type="text" id="loadingLogoText" value="N" maxlength="5" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
+                                                </div>
+                                                <div class="flex items-center space-x-2 mb-3">
+                                                    <input type="checkbox" id="loadingAnimation" checked class="text-soft-pink">
+                                                    <label class="text-sm">Enable spinning animation</label>
+                                                </div>
+                                                <div class="flex space-x-2">
+                                                    <button onclick="updateLoadingLogo()" class="flex-1 px-4 py-2 bg-soft-pink text-white rounded-lg hover:bg-pink-400 transition-all">
+                                                        Update Loading Logo
+                                                    </button>
+                                                    <button onclick="previewLoadingLogo()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all">
+                                                        Preview
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Footer Logo Upload -->
+                                        <div class="bg-gray-800 rounded-lg p-4">
+                                            <h5 class="font-semibold mb-3">Footer Logo</h5>
+                                            <div class="space-y-3">
+                                                <div>
+                                                    <label class="block text-sm mb-2">Upload Image (PNG/JPG/SVG)</label>
+                                                    <input type="file" id="footerLogoUpload" accept="image/*" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-sm">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-sm mb-2">Or use Text Logo</label>
+                                                    <input type="text" id="footerLogoText" value="N" maxlength="3" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
+                                                </div>
+                                                <div class="flex space-x-2">
+                                                    <button onclick="updateFooterLogo()" class="flex-1 px-4 py-2 bg-soft-pink text-white rounded-lg hover:bg-pink-400 transition-all">
+                                                        Update Footer Logo
+                                                    </button>
+                                                    <button onclick="previewFooterLogo()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all">
+                                                        Preview
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Logo Settings -->
+                            <div class="mt-8 bg-gray-800 rounded-lg p-6">
+                                <h4 class="text-lg font-semibold mb-4">Logo Display Settings</h4>
+                                <div class="grid md:grid-cols-2 gap-6">
+                                    <div>
+                                        <h5 class="font-semibold mb-3">Logo Colors</h5>
+                                        <div class="space-y-3">
+                                            <div>
+                                                <label class="block text-sm mb-2">Primary Logo Color</label>
+                                                <div class="flex space-x-2">
+                                                    <input type="color" id="primaryLogoColor" value="#FFB6C1" class="w-12 h-10 rounded border-0">
+                                                    <input type="text" value="#FFB6C1" class="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-sm">
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm mb-2">Secondary Logo Color</label>
+                                                <div class="flex space-x-2">
+                                                    <input type="color" id="secondaryLogoColor" value="#FFFFFF" class="w-12 h-10 rounded border-0">
+                                                    <input type="text" value="#FFFFFF" class="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-sm">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-semibold mb-3">Logo Behavior</h5>
+                                        <div class="space-y-3">
+                                            <div class="flex items-center space-x-2">
+                                                <input type="checkbox" id="logoHoverEffect" checked class="text-soft-pink">
+                                                <label class="text-sm">Enable hover effects</label>
+                                            </div>
+                                            <div class="flex items-center space-x-2">
+                                                <input type="checkbox" id="logoClickable" checked class="text-soft-pink">
+                                                <label class="text-sm">Make logos clickable (scroll to top)</label>
+                                            </div>
+                                            <div class="flex items-center space-x-2">
+                                                <input type="checkbox" id="logoResponsive" checked class="text-soft-pink">
+                                                <label class="text-sm">Responsive logo sizing</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-6 flex space-x-4">
+                                    <button onclick="applyLogoSettings()" class="px-6 py-2 bg-soft-pink text-white rounded-lg hover:bg-pink-400 transition-all">
+                                        Apply Settings
+                                    </button>
+                                    <button onclick="resetLogoSettings()" class="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-all">
+                                        Reset to Default
+                                    </button>
+                                    <button onclick="exportLogoSettings()" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all">
+                                        Export Settings
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Logo Preview Modal -->
+                            <div id="logoPreviewModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                                <div class="bg-gray-800 rounded-xl p-6 max-w-md mx-4">
+                                    <h4 class="text-xl font-bold mb-4">Logo Preview</h4>
+                                    <div id="logoPreviewContent" class="bg-gray-700 rounded-lg p-8 text-center mb-4">
+                                        <!-- Preview content will be inserted here -->
+                                    </div>
+                                    <div class="flex space-x-4">
+                                        <button onclick="closeLogoPreview()" class="flex-1 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-all">
+                                            Close
+                                        </button>
+                                        <button onclick="applyPreviewedLogo()" class="flex-1 px-4 py-2 bg-soft-pink text-white rounded-lg hover:bg-pink-400 transition-all">
+                                            Apply This Logo
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reset Data Section -->
+                    <div id="adminResetSection" class="admin-section hidden">
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-xl font-bold mb-6 text-red-400">⚠️ Reset Donation Data</h3>
+                            <div class="bg-red-900 bg-opacity-30 border border-red-500 rounded-lg p-6 mb-6">
+                                <h4 class="text-lg font-semibold text-red-300 mb-3">⚠️ Warning: Irreversible Action</h4>
+                                <p class="text-red-200 mb-4">This action will permanently delete all donation data and reset all calculations. This cannot be undone!</p>
+                                <ul class="text-red-200 text-sm space-y-1 mb-4">
+                                    <li>• All donation records will be deleted</li>
+                                    <li>• All donor information will be removed</li>
+                                    <li>• All financial calculations will be reset to zero</li>
+                                    <li>• All reports and analytics data will be cleared</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="text-lg font-semibold mb-4">Current Statistics</h4>
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between p-3 bg-gray-800 rounded-lg">
+                                            <span>Total Donations:</span>
+                                            <span class="text-soft-pink font-bold" id="currentTotalDonations">৳ 1,25,450</span>
+                                        </div>
+                                        <div class="flex justify-between p-3 bg-gray-800 rounded-lg">
+                                            <span>Total Donors:</span>
+                                            <span class="text-soft-pink font-bold" id="currentTotalDonors">1,247</span>
+                                        </div>
+                                        <div class="flex justify-between p-3 bg-gray-800 rounded-lg">
+                                            <span>Today's Donations:</span>
+                                            <span class="text-soft-pink font-bold" id="currentTodayDonations">৳ 3,250</span>
+                                        </div>
+                                        <div class="flex justify-between p-3 bg-gray-800 rounded-lg">
+                                            <span>This Month:</span>
+                                            <span class="text-soft-pink font-bold" id="currentMonthDonations">৳ 45,670</span>
+                                        </div>
+                                        <div class="flex justify-between p-3 bg-gray-800 rounded-lg">
+                                            <span>Database Records:</span>
+                                            <span class="text-soft-pink font-bold" id="currentRecords">2,847</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <h4 class="text-lg font-semibold mb-4">Reset Options</h4>
+                                    <div class="space-y-4">
+                                        <div class="p-4 bg-gray-800 rounded-lg">
+                                            <h5 class="font-semibold mb-2">Partial Reset</h5>
+                                            <p class="text-sm text-gray-300 mb-3">Reset only calculations, keep donor records</p>
+                                            <button onclick="confirmPartialReset()" class="w-full px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-all">
+                                                🔄 Partial Reset
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="p-4 bg-gray-800 rounded-lg">
+                                            <h5 class="font-semibold mb-2">Complete Reset</h5>
+                                            <p class="text-sm text-gray-300 mb-3">Delete everything and start fresh</p>
+                                            <button onclick="confirmCompleteReset()" class="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all">
+                                                🗑️ Complete Reset
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="p-4 bg-gray-800 rounded-lg">
+                                            <h5 class="font-semibold mb-2">Backup & Reset</h5>
+                                            <p class="text-sm text-gray-300 mb-3">Download backup before reset</p>
+                                            <div class="space-y-2">
+                                                <button onclick="downloadBackup()" class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all">
+                                                    💾 Download Backup
+                                                </button>
+                                                <button onclick="confirmBackupReset()" class="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all">
+                                                    🔄 Backup & Reset
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Reset Confirmation Modal -->
+                            <div id="resetConfirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                                <div class="bg-gray-800 rounded-xl p-6 max-w-md mx-4">
+                                    <h4 class="text-xl font-bold text-red-400 mb-4">⚠️ Confirm Reset</h4>
+                                    <p class="text-gray-300 mb-4" id="resetConfirmText">Are you sure you want to proceed with this reset?</p>
+                                    <div class="mb-4">
+                                        <label class="block text-sm mb-2">Type "RESET" to confirm:</label>
+                                        <input type="text" id="resetConfirmInput" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg" placeholder="Type RESET">
+                                    </div>
+                                    <div class="flex space-x-4">
+                                        <button onclick="cancelReset()" class="flex-1 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-all">
+                                            Cancel
+                                        </button>
+                                        <button onclick="executeReset()" id="confirmResetBtn" class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all opacity-50 cursor-not-allowed" disabled>
+                                            Confirm Reset
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-soft-pink rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold">N</span>
+                        </div>
+                        <span class="text-xl font-bold">Nuetian Donation</span>
+                    </div>
+                    <p class="text-gray-400">Empowering NUET community through transparent and secure donations.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#home" class="hover:text-soft-pink transition-colors">Home</a></li>
+                        <li><a href="#donate" class="hover:text-soft-pink transition-colors">Donate</a></li>
+                        <li><a href="#impact" class="hover:text-soft-pink transition-colors">Impact</a></li>
+                        <li><a href="#admin" class="hover:text-soft-pink transition-colors">Admin</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contact</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>📧 info@nuetdonate.com</li>
+                        <li>📞 +880 1516579255</li>
+                        <li>📍 NUET, Nigatola</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Security</h4>
+                    <div class="flex space-x-2 mb-4">
+                        <span class="px-2 py-1 bg-green-600 rounded text-xs">SSL Secure</span>
+                        <span class="px-2 py-1 bg-blue-600 rounded text-xs">Verified</span>
+                    </div>
+                    <p class="text-gray-400 text-sm">All transactions are encrypted and secure.</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 Nuetian Donation Platform. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables
+        let currentStep = 1;
+        let donationData = {};
+        let isEnglish = true;
+        let isDarkMode = false;
+        let resetType = '';
+        let previewedLogoType = '';
+        let previewedLogoData = '';
+        
+        // Donation statistics (simulated database)
+        let donationStats = {
+            totalDonations: 125450,
+            totalDonors: 1247,
+            todayDonations: 3250,
+            monthDonations: 45670,
+            totalRecords: 2847
+        };
+        
+        // Logo settings
+        let logoSettings = {
+            nav: { type: 'text', content: 'N', image: null },
+            loading: { type: 'text', content: 'N', image: null, animation: true },
+            footer: { type: 'text', content: 'N', image: null },
+            colors: { primary: '#FFB6C1', secondary: '#FFFFFF' },
+            behavior: { hover: true, clickable: true, responsive: true }
+        };
+        
+        // Language translations
+        const translations = {
+            en: {
+                // Navigation
+                home: "Home",
+                donate: "Donate",
+                impact: "Impact",
+                admin: "Admin",
+                
+                // Hero Section
+                heroTitle: "Nuetian Donation",
+                heroSubtitle: "Empowering NUET community through transparent, secure, and impactful donations. Join us in building a better future for education and innovation.",
+                donateNow: "Donate Now",
+                
+                // Live Data
+                liveImpact: "Live Impact Dashboard",
+                totalDonations: "Total Donations",
+                totalDonors: "Total Donors",
+                todayDonations: "Today's Donations",
+                
+                // Donation Form
+                makeADonation: "Make a Donation",
+                donorInformation: "Donor Information",
+                fullName: "Full Name",
+                mobileNumber: "Mobile Number",
+                gender: "Gender",
+                male: "Male",
+                female: "Female",
+                other: "Other",
+                skinColor: "Skin Color",
+                black: "Black",
+                white: "White",
+                nextStep: "Next Step",
+                
+                // Donation Details
+                donationDetails: "Donation Details",
+                donationAmount: "Donation Amount",
+                customAmount: "Custom amount",
+                paymentMethod: "Payment Method",
+                sendMoneyTo: "Send money to:",
+                transactionId: "Transaction ID",
+                enterTransactionId: "Enter transaction ID",
+                previous: "Previous",
+                completeDonation: "Complete Donation",
+                
+                // Receipt
+                donationReceipt: "Donation Receipt",
+                thankYou: "Thank you for your contribution!",
+                receiptNo: "Receipt No:",
+                date: "Date:",
+                donor: "Donor:",
+                amount: "Amount:",
+                method: "Payment Method:",
+                txnId: "Transaction ID:",
+                print: "Print",
+                downloadPDF: "Download PDF",
+                newDonation: "New Donation",
+                
+                // Impact Section
+                ourImpact: "Our Impact",
+                scholarshipsProvided: "Scholarships Provided",
+                infrastructureProjects: "Infrastructure Projects",
+                techEquipment: "Tech Equipment",
+                
+                // Admin
+                adminDashboard: "Admin Dashboard",
+                adminLogin: "Admin Login",
+                username: "Username",
+                password: "Password",
+                login: "Login",
+                recentDonations: "Recent Donations",
+                status: "Status",
+                verified: "Verified",
+                pending: "Pending",
+                thisMonth: "This Month",
+                
+                // Footer
+                quickLinks: "Quick Links",
+                contact: "Contact",
+                security: "Security",
+                sslSecure: "SSL Secure",
+                allRightsReserved: "All rights reserved"
+            },
+            bn: {
+                // Navigation
+                home: "হোম",
+                donate: "দান করুন",
+                impact: "প্রভাব",
+                admin: "অ্যাডমিন",
+                
+                // Hero Section
+                heroTitle: "নুয়েটিয়ান দান",
+                heroSubtitle: "স্বচ্ছ, নিরাপদ এবং প্রভাবশালী দানের মাধ্যমে NUET কমিউনিটিকে ক্ষমতায়ন। শিক্ষা ও উদ্ভাবনের জন্য একটি উন্নত ভবিষ্যৎ গড়তে আমাদের সাথে যোগ দিন।",
+                donateNow: "এখনই দান করুন",
+                
+                // Live Data
+                liveImpact: "লাইভ প্রভাব ড্যাশবোর্ড",
+                totalDonations: "মোট দান",
+                totalDonors: "মোট দাতা",
+                todayDonations: "আজকের দান",
+                
+                // Donation Form
+                makeADonation: "একটি দান করুন",
+                donorInformation: "দাতার তথ্য",
+                fullName: "পূর্ণ নাম",
+                mobileNumber: "মোবাইল নম্বর",
+                gender: "লিঙ্গ",
+                male: "পুরুষ",
+                female: "মহিলা",
+                other: "অন্যান্য",
+                skinColor: "ত্বকের রঙ",
+                black: "কালো",
+                white: "সাদা",
+                nextStep: "পরবর্তী ধাপ",
+                
+                // Donation Details
+                donationDetails: "দানের বিবরণ",
+                donationAmount: "দানের পরিমাণ",
+                customAmount: "কাস্টম পরিমাণ",
+                paymentMethod: "পেমেন্ট পদ্ধতি",
+                sendMoneyTo: "টাকা পাঠান:",
+                transactionId: "লেনদেন আইডি",
+                enterTransactionId: "লেনদেন আইডি লিখুন",
+                previous: "পূর্ববর্তী",
+                completeDonation: "দান সম্পূর্ণ করুন",
+                
+                // Receipt
+                donationReceipt: "দান রসিদ",
+                thankYou: "আপনার অবদানের জন্য ধন্যবাদ!",
+                receiptNo: "রসিদ নং:",
+                date: "তারিখ:",
+                donor: "দাতা:",
+                amount: "পরিমাণ:",
+                method: "পেমেন্ট পদ্ধতি:",
+                txnId: "লেনদেন আইডি:",
+                print: "প্রিন্ট",
+                downloadPDF: "পিডিএফ ডাউনলোড",
+                newDonation: "নতুন দান",
+                
+                // Impact Section
+                ourImpact: "আমাদের প্রভাব",
+                scholarshipsProvided: "প্রদত্ত বৃত্তি",
+                infrastructureProjects: "অবকাঠামো প্রকল্প",
+                techEquipment: "প্রযুক্তি সরঞ্জাম",
+                
+                // Admin
+                adminDashboard: "অ্যাডমিন ড্যাশবোর্ড",
+                adminLogin: "অ্যাডমিন লগইন",
+                username: "ব্যবহারকারীর নাম",
+                password: "পাসওয়ার্ড",
+                login: "লগইন",
+                recentDonations: "সাম্প্রতিক দান",
+                status: "অবস্থা",
+                verified: "যাচাইকৃত",
+                pending: "অপেক্ষমাণ",
+                thisMonth: "এই মাস",
+                
+                // Footer
+                quickLinks: "দ্রুত লিঙ্ক",
+                contact: "যোগাযোগ",
+                security: "নিরাপত্তা",
+                sslSecure: "SSL নিরাপদ",
+                allRightsReserved: "সকল অধিকার সংরক্ষিত"
+            }
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            simulateLoading();
+            createParticles();
+            updateLiveData();
+            setInterval(updateLiveData, 30000); // Update every 30 seconds
+        });
+
+        // Loading screen simulation
+        function simulateLoading() {
+            const progressFill = document.getElementById('progressFill');
+            const loadingScreen = document.getElementById('loadingScreen');
+            const mainContent = document.getElementById('mainContent');
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loadingScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            loadingScreen.style.display = 'none';
+                            mainContent.style.opacity = '1';
+                        }, 1000);
+                    }, 500);
+                }
+                progressFill.style.width = progress + '%';
+            }, 200);
+        }
+
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.querySelector('.particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Update live data
+        function updateLiveData() {
+            // Only update if data hasn't been reset to zero
+            if (donationStats.totalDonations > 0) {
+                // Simulate real-time updates
+                donationStats.totalDonations += Math.floor(Math.random() * 100);
+                donationStats.totalDonors += Math.floor(Math.random() * 3);
+                donationStats.todayDonations += Math.floor(Math.random() * 50);
+                donationStats.monthDonations += Math.floor(Math.random() * 75);
+                donationStats.totalRecords += Math.floor(Math.random() * 5);
+            }
+            
+            // Update all displays
+            updateAllStatistics();
+        }
+
+        // Smooth scroll to section
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        // Donation form steps
+        function nextStep() {
+            if (validateStep1()) {
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+                currentStep = 2;
+            }
+        }
+
+        function prevStep() {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            currentStep = 1;
+        }
+
+        function validateStep1() {
+            const fullName = document.getElementById('fullName').value;
+            const mobile = document.getElementById('mobile').value;
+            const gender = document.querySelector('input[name="gender"]:checked');
+            const skinColor = document.querySelector('input[name="skinColor"]:checked');
+            
+            let isValid = true;
+            
+            if (!fullName.trim()) {
+                shakeElement('fullName');
+                isValid = false;
+            }
+            
+            if (!mobile.trim() || !/^01\d{9}$/.test(mobile)) {
+                shakeElement('mobile');
+                isValid = false;
+            }
+            
+            if (!gender) {
+                alert('Please select your gender');
+                isValid = false;
+            }
+            
+            if (!skinColor) {
+                alert('Please select your skin color');
+                isValid = false;
+            }
+            
+            if (isValid) {
+                donationData.fullName = fullName;
+                donationData.mobile = mobile;
+                donationData.gender = gender.value;
+                donationData.skinColor = skinColor.value;
+            }
+            
+            return isValid;
+        }
+
+        function shakeElement(elementId) {
+            const element = document.getElementById(elementId);
+            element.style.border = '2px solid red';
+            element.style.animation = 'shake 0.5s';
+            setTimeout(() => {
+                element.style.border = '';
+                element.style.animation = '';
+            }, 500);
+        }
+
+        function selectAmount(amount) {
+            document.getElementById('customAmount').value = amount;
+            document.querySelectorAll('.amount-btn').forEach(btn => {
+                btn.classList.remove('bg-soft-pink', 'text-white');
+            });
+            event.target.classList.add('bg-soft-pink', 'text-white');
+        }
+
+        function updateAccountNumber() {
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked');
+            const accountInfo = document.getElementById('accountInfo');
+            
+            if (paymentMethod) {
+                accountInfo.classList.remove('hidden');
+                // All payment methods use the same number as specified
+                document.getElementById('accountNumber').textContent = '01516579255';
+            }
+        }
+
+        function generateReceipt() {
+            const amount = document.getElementById('customAmount').value;
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked');
+            const transactionId = document.getElementById('transactionId').value;
+            
+            if (!amount || !paymentMethod || !transactionId) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            // Store donation data
+            donationData.amount = amount;
+            donationData.paymentMethod = paymentMethod.value;
+            donationData.transactionId = transactionId;
+            donationData.date = new Date().toISOString().split('T')[0];
+            donationData.receiptNo = 'ND-' + new Date().getFullYear() + '-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+            
+            // Update receipt
+            document.getElementById('receiptNo').textContent = donationData.receiptNo;
+            document.getElementById('receiptDate').textContent = donationData.date;
+            document.getElementById('receiptDonor').textContent = donationData.fullName;
+            document.getElementById('receiptAmount').textContent = '৳ ' + amount;
+            document.getElementById('receiptMethod').textContent = paymentMethod.value;
+            document.getElementById('receiptTxnId').textContent = transactionId;
+            
+            // Show receipt
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+            currentStep = 3;
+            
+            // Update donation statistics
+            donationStats.totalDonations += parseInt(amount);
+            donationStats.todayDonations += parseInt(amount);
+            donationStats.monthDonations += parseInt(amount);
+            donationStats.totalDonors += 1;
+            donationStats.totalRecords += 1;
+            
+            // Update all displays
+            updateAllStatistics();
+        }
+
+        function printReceipt() {
+            const receiptContent = document.getElementById('receipt').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Donation Receipt</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            .receipt { max-width: 400px; margin: 0 auto; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="receipt">${receiptContent}</div>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function downloadPDF() {
+            // Create a text representation of the receipt for download
+            const receiptText = `
+NUET Donation Receipt
+=====================
+Receipt No: ${donationData.receiptNo}
+Date: ${donationData.date}
+Donor: ${donationData.fullName}
+Amount: ৳ ${donationData.amount}
+Payment Method: ${donationData.paymentMethod}
+Transaction ID: ${donationData.transactionId}
+
+Thank you for your contribution!
+            `;
+            
+            const blob = new Blob([receiptText], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `receipt-${donationData.receiptNo}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function newDonation() {
+            // Reset form
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            currentStep = 1;
+            
+            // Clear form data
+            document.getElementById('donationForm').reset();
+            donationData = {};
+            
+            // Reset amount buttons
+            document.querySelectorAll('.amount-btn').forEach(btn => {
+                btn.classList.remove('bg-soft-pink', 'text-white');
+            });
+            
+            // Hide account info
+            document.getElementById('accountInfo').classList.add('hidden');
+        }
+
+        // Admin functions
+        function adminLogin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            // Simple demo login (in real app, this would be secure)
+            if (username === 'Nuet' && password === '1971Shihab@') {
+                document.getElementById('adminLogin').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+            } else {
+                alert('Invalid credentials. Use Nuet/1971Shihab@ for demo.');
+            }
+        }
+
+        // Language switching function
+        function switchLanguage() {
+            isEnglish = !isEnglish;
+            const lang = isEnglish ? 'en' : 'bn';
+            const t = translations[lang];
+            
+            // Update language toggle button
+            document.getElementById('langToggle').textContent = isEnglish ? 'EN' : 'বাং';
+            
+            // Update navigation
+            document.querySelector('a[href="#home"]').textContent = t.home;
+            document.querySelector('a[href="#donate"]').textContent = t.donate;
+            document.querySelector('a[href="#impact"]').textContent = t.impact;
+            document.querySelector('a[href="#admin"]').textContent = t.admin;
+            
+            // Update hero section
+            document.querySelector('#home h1 .text-gray-800').textContent = t.heroTitle.split(' ')[1];
+            document.querySelector('#home p').textContent = t.heroSubtitle;
+            document.querySelector('#home button').textContent = t.donateNow;
+            
+            // Update live data section
+            document.querySelector('#home + section h2').textContent = t.liveImpact;
+            const liveDataCards = document.querySelectorAll('#home + section .donation-card h3');
+            liveDataCards[0].textContent = t.totalDonations;
+            liveDataCards[1].textContent = t.totalDonors;
+            liveDataCards[2].textContent = t.todayDonations;
+            
+            // Update donation form
+            document.querySelector('#donate h2').textContent = t.makeADonation;
+            document.querySelector('#step1 h3').textContent = t.donorInformation;
+            document.querySelector('label[for="fullName"]').textContent = t.fullName + ' *';
+            document.querySelector('label[for="mobile"]').textContent = t.mobileNumber + ' *';
+            document.querySelector('#step1 label:nth-of-type(3)').textContent = t.gender + ' *';
+            document.querySelector('#step1 label:nth-of-type(4)').textContent = t.skinColor + ' *';
+            
+            // Update gender options
+            const genderLabels = document.querySelectorAll('input[name="gender"] + span');
+            genderLabels[0].innerHTML = '👨 ' + t.male;
+            genderLabels[1].innerHTML = '👩 ' + t.female;
+            genderLabels[2].innerHTML = '🧑 ' + t.other;
+            
+            // Update skin color options
+            const skinColorLabels = document.querySelectorAll('input[name="skinColor"] + span');
+            skinColorLabels[0].innerHTML = '⚫ ' + t.black;
+            skinColorLabels[1].innerHTML = '⚪ ' + t.white;
+            
+            document.querySelector('#step1 button').textContent = t.nextStep;
+            
+            // Update step 2
+            document.querySelector('#step2 h3').textContent = t.donationDetails;
+            document.querySelector('#step2 label:first-of-type').textContent = t.donationAmount;
+            document.querySelector('#customAmount').placeholder = t.customAmount;
+            document.querySelector('#step2 label:nth-of-type(2)').textContent = t.paymentMethod;
+            document.querySelector('#accountInfo p:first-child').textContent = t.sendMoneyTo;
+            document.querySelector('label[for="transactionId"]').textContent = t.transactionId + ' *';
+            document.querySelector('#transactionId').placeholder = t.enterTransactionId;
+            document.querySelector('#step2 .flex button:first-child').textContent = t.previous;
+            document.querySelector('#step2 .flex button:last-child').textContent = t.completeDonation;
+            
+            // Update step 3
+            document.querySelector('#step3 h3').textContent = t.donationReceipt;
+            document.querySelector('#receipt h4 + p').textContent = t.thankYou;
+            document.querySelector('#step3 .flex button:first-child').innerHTML = '🖨️ ' + t.print;
+            document.querySelector('#step3 .flex button:nth-child(2)').innerHTML = '📄 ' + t.downloadPDF;
+            document.querySelector('#step3 .flex button:last-child').textContent = t.newDonation;
+            
+            // Update impact section
+            document.querySelector('#impact h2').textContent = t.ourImpact;
+            const impactCards = document.querySelectorAll('#impact .donation-card h3');
+            impactCards[0].textContent = t.scholarshipsProvided;
+            impactCards[1].textContent = t.infrastructureProjects;
+            impactCards[2].textContent = t.techEquipment;
+            
+            // Update admin section
+            document.querySelector('#admin h2').textContent = t.adminDashboard;
+            document.querySelector('#adminLogin h3').textContent = t.adminLogin;
+            document.querySelector('#adminUsername').placeholder = t.username;
+            document.querySelector('#adminPassword').placeholder = t.password;
+            document.querySelector('#adminLogin button').textContent = t.login;
+            
+            // Update footer
+            const footerSections = document.querySelectorAll('footer h4');
+            footerSections[0].textContent = t.quickLinks;
+            footerSections[1].textContent = t.contact;
+            footerSections[2].textContent = t.security;
+            
+            document.querySelector('footer p:last-child').textContent = '© 2024 Nuetian Donation Platform. ' + t.allRightsReserved;
+        }
+
+        // Theme toggle
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            isDarkMode = !isDarkMode;
+            if (isDarkMode) {
+                document.documentElement.classList.add('dark');
+                this.textContent = '☀️';
+            } else {
+                document.documentElement.classList.remove('dark');
+                this.textContent = '🌙';
+            }
+        });
+
+        // Language toggle
+        document.getElementById('langToggle').addEventListener('click', switchLanguage);
+
+        // Admin panel functions
+        function showAdminSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById('admin' + section.charAt(0).toUpperCase() + section.slice(1) + 'Section').classList.remove('hidden');
+            
+            // Update navigation buttons
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => btn.classList.remove('active', 'bg-soft-pink', 'text-white'));
+            event.target.classList.add('active', 'bg-soft-pink', 'text-white');
+        }
+
+        function adminLogout() {
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('adminLogin').classList.remove('hidden');
+            document.getElementById('adminUsername').value = '';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        // Reset functionality
+        function confirmPartialReset() {
+            resetType = 'partial';
+            document.getElementById('resetConfirmText').textContent = 'This will reset all donation calculations but keep donor records. Are you sure?';
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function confirmCompleteReset() {
+            resetType = 'complete';
+            document.getElementById('resetConfirmText').textContent = 'This will permanently delete ALL data including donors, donations, and calculations. This cannot be undone!';
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function confirmBackupReset() {
+            resetType = 'backup';
+            document.getElementById('resetConfirmText').textContent = 'This will download a backup and then reset all data. Continue?';
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function cancelReset() {
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+            document.getElementById('resetConfirmInput').value = '';
+            document.getElementById('confirmResetBtn').disabled = true;
+            document.getElementById('confirmResetBtn').classList.add('opacity-50', 'cursor-not-allowed');
+            resetType = '';
+        }
+
+        function executeReset() {
+            const confirmInput = document.getElementById('resetConfirmInput').value;
+            if (confirmInput !== 'RESET') {
+                alert('Please type "RESET" to confirm');
+                return;
+            }
+
+            // Show loading
+            const btn = document.getElementById('confirmResetBtn');
+            btn.textContent = 'Processing...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                if (resetType === 'backup') {
+                    downloadBackup();
+                    setTimeout(() => performReset(), 1000);
+                } else {
+                    performReset();
+                }
+            }, 1000);
+        }
+
+        function performReset() {
+            if (resetType === 'partial') {
+                // Reset only calculations
+                donationStats.totalDonations = 0;
+                donationStats.todayDonations = 0;
+                donationStats.monthDonations = 0;
+                // Keep totalDonors and totalRecords
+                
+                alert('✅ Partial reset completed! Calculations have been reset to zero.');
+            } else if (resetType === 'complete' || resetType === 'backup') {
+                // Reset everything
+                donationStats = {
+                    totalDonations: 0,
+                    totalDonors: 0,
+                    todayDonations: 0,
+                    monthDonations: 0,
+                    totalRecords: 0
+                };
+                
+                alert('✅ Complete reset completed! All data has been cleared.');
+            }
+
+            // Update all displays
+            updateAllStatistics();
+            
+            // Close modal
+            cancelReset();
+            
+            // Reset button text
+            document.getElementById('confirmResetBtn').textContent = 'Confirm Reset';
+        }
+
+        function downloadBackup() {
+            const backupData = {
+                timestamp: new Date().toISOString(),
+                statistics: donationStats,
+                sampleDonations: [
+                    { id: 1, donor: 'John Doe', amount: 69, method: 'bKash', date: '2024-01-15' },
+                    { id: 2, donor: 'Jane Smith', amount: 25, method: 'Nagad', date: '2024-01-15' },
+                    { id: 3, donor: 'Mike Johnson', amount: 50, method: 'Rocket', date: '2024-01-14' }
+                ],
+                settings: {
+                    paymentNumbers: {
+                        bkash: '01516579255',
+                        nagad: '01516579255',
+                        rocket: '01516579255'
+                    }
+                }
+            };
+
+            const backupText = JSON.stringify(backupData, null, 2);
+            const blob = new Blob([backupText], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nuetian-donation-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function updateAllStatistics() {
+            // Update main dashboard
+            document.getElementById('totalDonations').textContent = `৳ ${donationStats.totalDonations.toLocaleString()}`;
+            document.getElementById('totalDonors').textContent = donationStats.totalDonors.toLocaleString();
+            document.getElementById('todayDonations').textContent = `৳ ${donationStats.todayDonations.toLocaleString()}`;
+
+            // Update admin dashboard
+            const adminStats = document.querySelectorAll('#adminDashboardSection .text-soft-pink');
+            if (adminStats.length >= 4) {
+                adminStats[0].textContent = `৳ ${donationStats.totalDonations.toLocaleString()}`;
+                adminStats[1].textContent = donationStats.totalDonors.toLocaleString();
+                adminStats[2].textContent = `৳ ${donationStats.todayDonations.toLocaleString()}`;
+                adminStats[3].textContent = `৳ ${donationStats.monthDonations.toLocaleString()}`;
+            }
+
+            // Update reset section current stats
+            document.getElementById('currentTotalDonations').textContent = `৳ ${donationStats.totalDonations.toLocaleString()}`;
+            document.getElementById('currentTotalDonors').textContent = donationStats.totalDonors.toLocaleString();
+            document.getElementById('currentTodayDonations').textContent = `৳ ${donationStats.todayDonations.toLocaleString()}`;
+            document.getElementById('currentMonthDonations').textContent = `৳ ${donationStats.monthDonations.toLocaleString()}`;
+            document.getElementById('currentRecords').textContent = donationStats.totalRecords.toLocaleString();
+
+            // Update reports section
+            const reportStats = document.querySelectorAll('#adminReportsSection .text-soft-pink');
+            if (reportStats.length >= 4) {
+                reportStats[0].textContent = `৳ ${donationStats.todayDonations.toLocaleString()}`;
+                reportStats[1].textContent = `৳ ${Math.floor(donationStats.todayDonations * 7).toLocaleString()}`;
+                reportStats[2].textContent = `৳ ${donationStats.monthDonations.toLocaleString()}`;
+                reportStats[3].textContent = `৳ ${Math.floor(donationStats.totalDonations / donationStats.totalDonors || 0)}`;
+            }
+        }
+
+        // Logo Management Functions
+        function updateNavLogo() {
+            const fileInput = document.getElementById('navLogoUpload');
+            const textInput = document.getElementById('navLogoText');
+            
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    logoSettings.nav = { type: 'image', content: textInput.value, image: e.target.result };
+                    applyNavLogo();
+                    updateCurrentLogoDisplay('nav');
+                    showSuccessMessage('Navigation logo updated successfully!');
+                };
+                reader.readAsDataURL(file);
+            } else if (textInput.value.trim()) {
+                logoSettings.nav = { type: 'text', content: textInput.value.trim(), image: null };
+                applyNavLogo();
+                updateCurrentLogoDisplay('nav');
+                showSuccessMessage('Navigation logo updated successfully!');
+            } else {
+                alert('Please upload an image or enter text for the logo');
+            }
+        }
+
+        function updateLoadingLogo() {
+            const fileInput = document.getElementById('loadingLogoUpload');
+            const textInput = document.getElementById('loadingLogoText');
+            const animationCheck = document.getElementById('loadingAnimation');
+            
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    logoSettings.loading = { 
+                        type: 'image', 
+                        content: textInput.value, 
+                        image: e.target.result,
+                        animation: animationCheck.checked 
+                    };
+                    applyLoadingLogo();
+                    updateCurrentLogoDisplay('loading');
+                    showSuccessMessage('Loading screen logo updated successfully!');
+                };
+                reader.readAsDataURL(file);
+            } else if (textInput.value.trim()) {
+                logoSettings.loading = { 
+                    type: 'text', 
+                    content: textInput.value.trim(), 
+                    image: null,
+                    animation: animationCheck.checked 
+                };
+                applyLoadingLogo();
+                updateCurrentLogoDisplay('loading');
+                showSuccessMessage('Loading screen logo updated successfully!');
+            } else {
+                alert('Please upload an image or enter text for the logo');
+            }
+        }
+
+        function updateFooterLogo() {
+            const fileInput = document.getElementById('footerLogoUpload');
+            const textInput = document.getElementById('footerLogoText');
+            
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    logoSettings.footer = { type: 'image', content: textInput.value, image: e.target.result };
+                    applyFooterLogo();
+                    updateCurrentLogoDisplay('footer');
+                    showSuccessMessage('Footer logo updated successfully!');
+                };
+                reader.readAsDataURL(file);
+            } else if (textInput.value.trim()) {
+                logoSettings.footer = { type: 'text', content: textInput.value.trim(), image: null };
+                applyFooterLogo();
+                updateCurrentLogoDisplay('footer');
+                showSuccessMessage('Footer logo updated successfully!');
+            } else {
+                alert('Please upload an image or enter text for the logo');
+            }
+        }
+
+        function applyNavLogo() {
+            const navLogos = document.querySelectorAll('nav .w-10.h-10, nav .w-12.h-12');
+            navLogos.forEach(logo => {
+                if (logoSettings.nav.type === 'image' && logoSettings.nav.image) {
+                    logo.innerHTML = `<img src="${logoSettings.nav.image}" alt="NUET Logo" class="w-full h-full object-cover rounded-full">`;
+                } else {
+                    logo.innerHTML = `<span class="text-white font-bold">${logoSettings.nav.content}</span>`;
+                }
+                logo.style.backgroundColor = logoSettings.colors.primary;
+            });
+        }
+
+        function applyLoadingLogo() {
+            const loadingLogo = document.querySelector('#loadingScreen .w-24.h-24 .absolute.inset-2');
+            if (loadingLogo) {
+                if (logoSettings.loading.type === 'image' && logoSettings.loading.image) {
+                    loadingLogo.innerHTML = `<img src="${logoSettings.loading.image}" alt="NUET Logo" class="w-full h-full object-cover rounded-full">`;
+                } else {
+                    loadingLogo.innerHTML = `<span class="text-2xl font-bold text-soft-pink">${logoSettings.loading.content}</span>`;
+                }
+                
+                // Update animation
+                const spinningElement = document.querySelector('#loadingScreen .animate-spin');
+                if (spinningElement) {
+                    if (logoSettings.loading.animation) {
+                        spinningElement.classList.add('animate-spin');
+                    } else {
+                        spinningElement.classList.remove('animate-spin');
+                    }
+                }
+            }
+        }
+
+        function applyFooterLogo() {
+            const footerLogos = document.querySelectorAll('footer .w-10.h-10');
+            footerLogos.forEach(logo => {
+                if (logoSettings.footer.type === 'image' && logoSettings.footer.image) {
+                    logo.innerHTML = `<img src="${logoSettings.footer.image}" alt="NUET Logo" class="w-full h-full object-cover rounded-full">`;
+                } else {
+                    logo.innerHTML = `<span class="text-white font-bold">${logoSettings.footer.content}</span>`;
+                }
+                logo.style.backgroundColor = logoSettings.colors.primary;
+            });
+        }
+
+        function previewNavLogo() {
+            const fileInput = document.getElementById('navLogoUpload');
+            const textInput = document.getElementById('navLogoText');
+            
+            previewedLogoType = 'nav';
+            
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewedLogoData = { type: 'image', content: textInput.value, image: e.target.result };
+                    showLogoPreview('Navigation Logo', `<img src="${e.target.result}" alt="Preview" class="w-16 h-16 object-cover rounded-full mx-auto">`);
+                };
+                reader.readAsDataURL(file);
+            } else if (textInput.value.trim()) {
+                previewedLogoData = { type: 'text', content: textInput.value.trim(), image: null };
+                showLogoPreview('Navigation Logo', `<div class="w-16 h-16 bg-soft-pink rounded-full flex items-center justify-center mx-auto"><span class="text-white font-bold text-xl">${textInput.value.trim()}</span></div>`);
+            } else {
+                alert('Please upload an image or enter text to preview');
+            }
+        }
+
+        function previewLoadingLogo() {
+            const fileInput = document.getElementById('loadingLogoUpload');
+            const textInput = document.getElementById('loadingLogoText');
+            const animationCheck = document.getElementById('loadingAnimation');
+            
+            previewedLogoType = 'loading';
+            
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewedLogoData = { type: 'image', content: textInput.value, image: e.target.result, animation: animationCheck.checked };
+                    const animationClass = animationCheck.checked ? 'animate-spin' : '';
+                    showLogoPreview('Loading Screen Logo', `<div class="w-20 h-20 relative mx-auto"><div class="absolute inset-0 rounded-full border-4 border-white opacity-20"></div><div class="absolute inset-0 rounded-full border-4 border-t-soft-pink ${animationClass}"></div><div class="absolute inset-2 bg-white rounded-full flex items-center justify-center"><img src="${e.target.result}" alt="Preview" class="w-full h-full object-cover rounded-full"></div></div>`);
+                };
+                reader.readAsDataURL(file);
+            } else if (textInput.value.trim()) {
+                previewedLogoData = { type: 'text', content: textInput.value.trim(), image: null, animation: animationCheck.checked };
+                const animationClass = animationCheck.checked ? 'animate-spin' : '';
+                showLogoPreview('Loading Screen Logo', `<div class="w-20 h-20 relative mx-auto"><div class="absolute inset-0 rounded-full border-4 border-white opacity-20"></div><div class="absolute inset-0 rounded-full border-4 border-t-soft-pink ${animationClass}"></div><div class="absolute inset-2 bg-white rounded-full flex items-center justify-center"><span class="text-xl font-bold text-soft-pink">${textInput.value.trim()}</span></div></div>`);
+            } else {
+                alert('Please upload an image or enter text to preview');
+            }
+        }
+
+        function previewFooterLogo() {
+            const fileInput = document.getElementById('footerLogoUpload');
+            const textInput = document.getElementById('footerLogoText');
+            
+            previewedLogoType = 'footer';
+            
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewedLogoData = { type: 'image', content: textInput.value, image: e.target.result };
+                    showLogoPreview('Footer Logo', `<img src="${e.target.result}" alt="Preview" class="w-12 h-12 object-cover rounded-full mx-auto">`);
+                };
+                reader.readAsDataURL(file);
+            } else if (textInput.value.trim()) {
+                previewedLogoData = { type: 'text', content: textInput.value.trim(), image: null };
+                showLogoPreview('Footer Logo', `<div class="w-12 h-12 bg-soft-pink rounded-full flex items-center justify-center mx-auto"><span class="text-white font-bold">${textInput.value.trim()}</span></div>`);
+            } else {
+                alert('Please upload an image or enter text to preview');
+            }
+        }
+
+        function showLogoPreview(title, content) {
+            document.getElementById('logoPreviewContent').innerHTML = `<h5 class="text-lg font-semibold mb-4">${title}</h5>${content}`;
+            document.getElementById('logoPreviewModal').classList.remove('hidden');
+        }
+
+        function closeLogoPreview() {
+            document.getElementById('logoPreviewModal').classList.add('hidden');
+            previewedLogoType = '';
+            previewedLogoData = '';
+        }
+
+        function applyPreviewedLogo() {
+            if (previewedLogoType && previewedLogoData) {
+                logoSettings[previewedLogoType] = previewedLogoData;
+                
+                if (previewedLogoType === 'nav') {
+                    applyNavLogo();
+                } else if (previewedLogoType === 'loading') {
+                    applyLoadingLogo();
+                } else if (previewedLogoType === 'footer') {
+                    applyFooterLogo();
+                }
+                
+                updateCurrentLogoDisplay(previewedLogoType);
+                showSuccessMessage(`${previewedLogoType.charAt(0).toUpperCase() + previewedLogoType.slice(1)} logo applied successfully!`);
+                closeLogoPreview();
+            }
+        }
+
+        function updateCurrentLogoDisplay(type) {
+            const setting = logoSettings[type];
+            const displayElement = document.getElementById(`current${type.charAt(0).toUpperCase() + type.slice(1)}Logo`);
+            
+            if (displayElement) {
+                if (setting.type === 'image' && setting.image) {
+                    displayElement.innerHTML = `<img src="${setting.image}" alt="Current Logo" class="w-full h-full object-cover rounded-full">`;
+                    displayElement.nextElementSibling.querySelector('p:first-child').textContent = `Current: Image Logo`;
+                } else {
+                    displayElement.innerHTML = `<span class="text-white font-bold ${type === 'loading' ? 'text-xl' : ''}">${setting.content}</span>`;
+                    displayElement.nextElementSibling.querySelector('p:first-child').textContent = `Current: Text Logo (${setting.content})`;
+                }
+            }
+        }
+
+        function applyLogoSettings() {
+            const primaryColor = document.getElementById('primaryLogoColor').value;
+            const secondaryColor = document.getElementById('secondaryLogoColor').value;
+            const hoverEffect = document.getElementById('logoHoverEffect').checked;
+            const clickable = document.getElementById('logoClickable').checked;
+            const responsive = document.getElementById('logoResponsive').checked;
+            
+            logoSettings.colors.primary = primaryColor;
+            logoSettings.colors.secondary = secondaryColor;
+            logoSettings.behavior.hover = hoverEffect;
+            logoSettings.behavior.clickable = clickable;
+            logoSettings.behavior.responsive = responsive;
+            
+            // Apply color changes
+            applyNavLogo();
+            applyFooterLogo();
+            
+            // Apply behavior changes
+            const allLogos = document.querySelectorAll('nav .w-10, nav .w-12, footer .w-10');
+            allLogos.forEach(logo => {
+                if (clickable) {
+                    logo.style.cursor = 'pointer';
+                    logo.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    logo.style.cursor = 'default';
+                    logo.onclick = null;
+                }
+                
+                if (hoverEffect) {
+                    logo.style.transition = 'transform 0.3s ease';
+                    logo.onmouseenter = () => logo.style.transform = 'scale(1.1)';
+                    logo.onmouseleave = () => logo.style.transform = 'scale(1)';
+                } else {
+                    logo.style.transition = '';
+                    logo.onmouseenter = null;
+                    logo.onmouseleave = null;
+                    logo.style.transform = 'scale(1)';
+                }
+            });
+            
+            showSuccessMessage('Logo settings applied successfully!');
+        }
+
+        function resetLogoSettings() {
+            if (confirm('Are you sure you want to reset all logo settings to default?')) {
+                logoSettings = {
+                    nav: { type: 'text', content: 'N', image: null },
+                    loading: { type: 'text', content: 'N', image: null, animation: true },
+                    footer: { type: 'text', content: 'N', image: null },
+                    colors: { primary: '#FFB6C1', secondary: '#FFFFFF' },
+                    behavior: { hover: true, clickable: true, responsive: true }
+                };
+                
+                // Reset form inputs
+                document.getElementById('navLogoText').value = 'N';
+                document.getElementById('loadingLogoText').value = 'N';
+                document.getElementById('footerLogoText').value = 'N';
+                document.getElementById('primaryLogoColor').value = '#FFB6C1';
+                document.getElementById('secondaryLogoColor').value = '#FFFFFF';
+                document.getElementById('logoHoverEffect').checked = true;
+                document.getElementById('logoClickable').checked = true;
+                document.getElementById('logoResponsive').checked = true;
+                document.getElementById('loadingAnimation').checked = true;
+                
+                // Clear file inputs
+                document.getElementById('navLogoUpload').value = '';
+                document.getElementById('loadingLogoUpload').value = '';
+                document.getElementById('footerLogoUpload').value = '';
+                
+                // Apply default logos
+                applyNavLogo();
+                applyLoadingLogo();
+                applyFooterLogo();
+                applyLogoSettings();
+                
+                // Update displays
+                updateCurrentLogoDisplay('nav');
+                updateCurrentLogoDisplay('loading');
+                updateCurrentLogoDisplay('footer');
+                
+                showSuccessMessage('Logo settings reset to default successfully!');
+            }
+        }
+
+        function exportLogoSettings() {
+            const exportData = {
+                timestamp: new Date().toISOString(),
+                logoSettings: logoSettings,
+                version: '1.0'
+            };
+            
+            const exportText = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([exportText], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nuetian-logo-settings-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showSuccessMessage('Logo settings exported successfully!');
+        }
+
+        function showSuccessMessage(message) {
+            // Create and show a temporary success message
+            const successDiv = document.createElement('div');
+            successDiv.className = 'fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-slide-up';
+            successDiv.textContent = message;
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.style.opacity = '0';
+                setTimeout(() => {
+                    if (successDiv.parentNode) {
+                        successDiv.parentNode.removeChild(successDiv);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Enable/disable reset confirmation button based on input
+        document.addEventListener('DOMContentLoaded', function() {
+            const resetInput = document.getElementById('resetConfirmInput');
+            const confirmBtn = document.getElementById('confirmResetBtn');
+            
+            if (resetInput && confirmBtn) {
+                resetInput.addEventListener('input', function() {
+                    if (this.value === 'RESET') {
+                        confirmBtn.disabled = false;
+                        confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    } else {
+                        confirmBtn.disabled = true;
+                        confirmBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    }
+                });
+            }
+            
+            // Initialize logo click functionality
+            setTimeout(() => {
+                applyLogoSettings();
+            }, 1000);
+        });
+
+        // Add CSS animation for shake effect
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96d0f6cac3375de8',t:'MTc1NDg0NDMzMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
